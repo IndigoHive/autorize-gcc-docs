@@ -1,0 +1,41 @@
+---
+title: 'Acessos'
+description: 'Informações sobre gestão de acessos no Autorize'
+---
+
+O Autorize possui três tipos de acesso que podem ser atribuídos a um usuário: **Leitor**, **Editor** e **Admin**. Cada tipo define quais módulos o usuário pode visualizar (Ler) e quais ele pode alterar (Escrever).
+
+## Legenda
+
+| Símbolo | Significado |
+| :-----: | ----------- |
+| ✅ | Possui permissão |
+| ❌ | Não possui permissão |
+| N/A | Não atribuído (operação não se aplica a esse item) |
+
+## Operações
+
+| Item | Leitor: Ler | Leitor: Escrever | Editor: Ler | Editor: Escrever | Admin: Ler | Admin: Escrever |
+| ---- | :----------: | :----------------: | :----------: | :----------------: | :----------: | :----------------: |
+| Hash | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Consentimento | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+
+## Integração
+
+| Item | Leitor: Ler | Leitor: Escrever | Editor: Ler | Editor: Escrever | Admin: Ler | Admin: Escrever |
+| ---- | :----------: | :----------------: | :----------: | :----------------: | :----------: | :----------------: |
+| Chaves de API | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Webhooks | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Acessos | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ |
+
+## Administrativo
+
+| Item | Leitor: Ler | Leitor: Escrever | Editor: Ler | Editor: Escrever | Admin: Ler | Admin: Escrever |
+| ---- | :----------: | :----------------: | :----------: | :----------------: | :----------: | :----------------: |
+| Vínculos | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ |
+| Contratos | ❌ | N/A | ❌ | N/A | ✅ | N/A |
+| Faturamento | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+
+<Note>
+  Somente o tipo **Admin** possui acesso de leitura e escrita a todos os módulos, incluindo áreas restritas como Contratos e Faturamento. O tipo **Editor** não possui permissão de escrita sobre Acessos e Vínculos, e o tipo **Leitor** possui apenas permissão de leitura em todos os módulos.
+</Note>
