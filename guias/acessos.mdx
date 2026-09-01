@@ -3,39 +3,91 @@ title: 'Acessos'
 description: 'Informações sobre gestão de acessos no Autorize'
 ---
 
-O Autorize possui três tipos de acesso que podem ser atribuídos a um usuário: **Leitor**, **Editor** e **Admin**. Cada tipo define quais módulos o usuário pode visualizar (Ler) e quais ele pode alterar (Escrever).
+O Autorize possui três tipos de acesso que podem ser atribuídos a um usuário: **Leitor**, **Editor** e **Admin**. Cada tipo define o nível de acesso que o usuário possui em cada módulo do sistema.
 
 ## Legenda
 
-| Símbolo | Significado |
-| :-----: | ----------- |
-| ✅ | Possui permissão |
-| ❌ | Não possui permissão |
-| N/A | Não atribuído (operação não se aplica a esse item) |
+| Símbolo | Significado | Descrição |
+| :-----: | ----------- | ----------- |
+| 🔒 | Sem acesso | O usuário não possui permissão para acessar o módulo. |
+| 👁️ | Somente leitura | O usuário pode visualizar o módulo, mas não pode alterá-lo. |
+| ✏️ | Leitura e escrita | O usuário pode visualizar e realizar alterações no módulo. |
 
-## Operações
+### Operações
 
-| Item | Leitor: Ler | Leitor: Escrever | Editor: Ler | Editor: Escrever | Admin: Ler | Admin: Escrever |
-| ---- | :----------: | :----------------: | :----------: | :----------------: | :----------: | :----------------: |
-| Hash | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Consentimento | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Item | Leitor | Editor | Admin |
+| ---- | :----: | :----: | :----: |
+| Hash | 👁️ | ✏️ | ✏️ |
+| Consentimento | 👁️ | ✏️ | ✏️ |
 
-## Integração
+### Integração
 
-| Item | Leitor: Ler | Leitor: Escrever | Editor: Ler | Editor: Escrever | Admin: Ler | Admin: Escrever |
-| ---- | :----------: | :----------------: | :----------: | :----------------: | :----------: | :----------------: |
-| Chaves de API | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Webhooks | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Acessos | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ |
+| Item | Leitor | Editor | Admin |
+| ---- | :----: | :----: | :----: |
+| Chaves de API | 👁️ | ✏️ | ✏️ |
+| Webhooks | 👁️ | ✏️ | ✏️ |
+| Acessos | 👁️ | 👁️ | ✏️ |
 
-## Administrativo
+### Administrativo
 
-| Item | Leitor: Ler | Leitor: Escrever | Editor: Ler | Editor: Escrever | Admin: Ler | Admin: Escrever |
-| ---- | :----------: | :----------------: | :----------: | :----------------: | :----------: | :----------------: |
-| Vínculos | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ |
-| Contratos | ❌ | N/A | ❌ | N/A | ✅ | N/A |
-| Faturamento | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Item | Leitor | Editor | Admin |
+| ---- | :----: | :----: | :----: |
+| Vínculos | 👁️ | 👁️ | ✏️ |
+| Contratos | 🔒 | 🔒 | 👁️ |
+| Faturamento | 🔒 | 🔒 | ✏️ |
 
 <Note>
-  Somente o tipo **Admin** possui acesso de leitura e escrita a todos os módulos, incluindo áreas restritas como Contratos e Faturamento. O tipo **Editor** não possui permissão de escrita sobre Acessos e Vínculos, e o tipo **Leitor** possui apenas permissão de leitura em todos os módulos.
+  Somente o tipo **Admin** possui acesso completo a todos os módulos, incluindo áreas restritas como Contratos e Faturamento. O tipo **Editor** possui apenas leitura em Acessos e Vínculos, e o tipo **Leitor** possui apenas leitura nos demais módulos.
 </Note>
+
+---
+
+## Como criar um acesso
+Adicione um novo usuário à sua conta do Autorize, definindo seu tipo de acesso e garantindo que ele tenha as permissões adequadas para realizar suas tarefas.
+<Steps>
+  <Step title="Acesse a página de Acessos">
+    Acesse a página de [Acessos](https://usuario.autorize.com.br/acessos) na plataforma de Usuário (Empresa) do Autorize.
+  </Step>
+  <Step title="Clique em Criar Acesso">
+    Clique no botão "Criar Acesso" para iniciar o processo de criação.
+    <Frame>
+      <img src="/images/exemplo-botao-criar-acesso.png" alt="Botão para criar um acesso na plataforma Autorize" style={{ borderRadius: '0.5rem' }} />
+    </Frame>
+  </Step>
+  <Step title="Configure as informações do acesso">
+    Adicione um nome, e-mail, e o tipo de acesso e clique em "Criar".
+    <Frame>
+      <img src="/images/exemplo-formulario-criar-acesso.png" alt="Exemplo de formulário para criar um acesso" style={{ borderRadius: '0.5rem' }} />
+    </Frame>
+  </Step>
+  <Step title="Solicitar para o usuário definir senha">
+    Após criar o acesso, o usuário receberá um e-mail com instruções para definir sua senha.
+    <br/>
+    Caso o usuário não receba o e-mail, instrua-o a redefinir a senha através do botão "Esqueceu a senha?" disponível na página de [Login](https://usuario.autorize.com.br/login) na plataforma do Autorize.
+    <Frame>
+      <img src="/images/exemplo-sucesso-criar-acesso.png" alt="Exemplo de sucesso ao criar acesso" style={{ borderRadius: '0.5rem' }} />
+    </Frame>
+  </Step>
+</Steps>
+
+---
+
+## Como editar um acesso
+Edite as informações de um acesso existente, atualizando seu nome, e-mail, e tipo de acesso conforme necessário.
+<Steps>
+  <Step title="Acesse a página de Acessos">
+    Acesse a página de [Acessos](https://usuario.autorize.com.br/acessos) na plataforma de Usuário (Empresa) do Autorize.
+  </Step>
+  <Step title="Clique no botão de editar">
+    Clique no botão "Editar" na linha do acesso desejado, localizado na coluna de ações, para iniciar o processo de edição.
+    <Frame>
+      <img src="/images/exemplo-acesso-acoes.png" alt="Botão para editar um acesso na plataforma Autorize" style={{ borderRadius: '0.5rem' }} />
+    </Frame>
+  </Step>
+  <Step title="Atualize as informações do acesso">
+    Atualize o nome, e-mail, e o tipo de acesso conforme necessário e clique em "Salvar".
+    <Frame>
+      <img src="/images/exemplo-atualizar-acesso.png" alt="Exemplo de formulário para atualizar um acesso" style={{ borderRadius: '0.5rem' }} />
+    </Frame>
+  </Step>
+</Steps>
