@@ -57,7 +57,8 @@
             "group": "Informações",
             "pages": [
               "api-reference/index",
-              "api-reference/swagger"
+              "api-reference/swagger",
+              "api-reference/status-servico"
             ]
           },
           {
