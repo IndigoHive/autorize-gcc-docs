@@ -10,7 +10,7 @@ Receba notificações automáticas do Autorize sempre que algo importante aconte
 2. Você cadastra esse endpoint no dashboard do Autorize e configura quais eventos deseja receber.
 3. Sempre que um evento ocorre, o Autorize:
    - Envia um POST para a sua URL
-   - O POST contém o evento (ex Hash.Criado)
+   - O POST contém o evento (ex.: `HashCriado`)
    - Seu sistema processa esse evento
 
 ---
@@ -60,11 +60,14 @@ Por isso, recomendamos as seguintes medidas de proteção:
 
 ## Eventos disponíveis
 
-| Eventos | Enviado quando                            |
+| Eventos | Enviado quando |
 | -------- | ------------------------------------- |
-| HashCriado     | Após a criação de um hash para o consentimento aceito pelo titular        |
+| HashCriado | Após a criação de um hash para o consentimento aceito pelo titular |
+| HashProcessado | Ao fim do processamento de um hash criado pelo endpoint assíncrono `POST /api/hash-consulta/async`, com sucesso ou falha |
 
 ## Estrutura do evento
+
+Todos os eventos são enviados no mesmo envelope. O conteúdo de `data` depende do `tipoEvento`.
 
 ```json
 {
@@ -76,6 +79,105 @@ Por isso, recomendamos as seguintes medidas de proteção:
   }
 }
 ```
+
+| Campo | Descrição |
+| -------- | ------------------------------------- |
+| `id` | Identificador do evento. É o mesmo em todas as retentativas do evento: use-o para não processar o mesmo evento duas vezes. |
+| `timestamp` | Momento do envio, em UTC. |
+| `tipoEvento` | Nome do evento (ex.: `HashCriado`, `HashProcessado`). |
+| `data` | Conteúdo do evento, descrito abaixo para cada tipo. |
+
+### HashCriado
+
+```json
+{
+  "id": "6d2e4b2a-d44f-44b7-9f0e-c52c3e90ecde",
+  "timestamp": "2026-08-12T15:46:12.2691978Z",
+  "tipoEvento": "HashCriado",
+  "data": {
+    "idConsentimentoGcc": "0f8c2a7e-3b1d-4c55-9a0e-2d6f1b7c9e41",
+    "jwt": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+```
+
+| Campo | Descrição |
+| -------- | ------------------------------------- |
+| `idConsentimentoGcc` | Identificador do consentimento no Autorize. |
+| `jwt` | Hash de consulta assinado, pronto para uso nas consultas à PGCC. |
+
+### HashProcessado
+
+O endpoint `POST /api/hash-consulta/async` devolve o hash assim que ele é assinado. A validação dos parâmetros e o registro do hash na PGCC acontecem depois, em segundo plano. Quando esse processamento termina, o Autorize envia o evento `HashProcessado` informando se o hash pode ser usado.
+
+Para relacionar o evento com a sua requisição, use o campo `data.id`: ele tem o mesmo valor do `data.id` devolvido pelo `POST /api/hash-consulta/async`.
+
+<CodeGroup>
+```json Hash registrado na PGCC
+{
+  "id": "a3b9e1f0-7c2d-4e8a-b5f6-1d2c3e4f5a6b",
+  "timestamp": "2026-11-25T17:12:06.4182311Z",
+  "tipoEvento": "HashProcessado",
+  "data": {
+    "id": "019a7b2c-4d5e-7f60-8a9b-0c1d2e3f4a5b",
+    "status": "EnviadoPgcc",
+    "mensagem": null,
+    "idHashPgcc": "5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9",
+    "dataProcessamento": "2026-11-25T17:12:06.1034520Z"
+  }
+}
+```
+
+```json Hash inválido
+{
+  "id": "b4c0f2a1-8d3e-4f9b-c6a7-2e3d4f5a6b7c",
+  "timestamp": "2026-11-25T17:12:06.4182311Z",
+  "tipoEvento": "HashProcessado",
+  "data": {
+    "id": "019a7b2c-4d5e-7f60-8a9b-0c1d2e3f4a5b",
+    "status": "Invalido",
+    "mensagem": "Motivo da recusa",
+    "idHashPgcc": null,
+    "dataProcessamento": "2026-11-25T17:12:06.1034520Z"
+  }
+}
+```
+
+```json Erro no registro na PGCC
+{
+  "id": "c5d1a3b2-9e4f-4a0c-d7b8-3f4e5a6b7c8d",
+  "timestamp": "2026-11-25T17:12:06.4182311Z",
+  "tipoEvento": "HashProcessado",
+  "data": {
+    "id": "019a7b2c-4d5e-7f60-8a9b-0c1d2e3f4a5b",
+    "status": "ErroEnvioPgcc",
+    "mensagem": "Não foi possível registrar o hash na PGCC.",
+    "idHashPgcc": null,
+    "dataProcessamento": "2026-11-25T17:12:06.1034520Z"
+  }
+}
+```
+</CodeGroup>
+
+| Campo | Descrição |
+| -------- | ------------------------------------- |
+| `id` | Identificador do hash. É o mesmo `data.id` devolvido pelo `POST /api/hash-consulta/async`. |
+| `status` | Situação final do hash: `EnviadoPgcc`, `Invalido` ou `ErroEnvioPgcc`. |
+| `mensagem` | Motivo da recusa ou do erro. Vem `null` quando o status é `EnviadoPgcc`. |
+| `idHashPgcc` | Identificador do hash na PGCC. Só vem preenchido quando o status é `EnviadoPgcc`. |
+| `dataProcessamento` | Momento em que o processamento terminou, em UTC. |
+
+**Valores de `status`**
+
+| Status | Significado | O hash pode ser usado? |
+| -------- | ------------------------------------- | -------- |
+| `EnviadoPgcc` | O hash passou na validação e foi registrado na PGCC. | Sim |
+| `Invalido` | O hash foi recusado na validação (por exemplo: template, consentimento ou CNPJ do anuente). O motivo vem em `mensagem`. O hash não é enviado à PGCC. | Não |
+| `ErroEnvioPgcc` | O hash passou na validação, mas não foi possível registrá-lo na PGCC. | Não. Gere um novo hash. |
+
+<Note>
+  O evento `HashProcessado` é enviado apenas para hashes criados pelo `POST /api/hash-consulta/async`. Hashes criados pelo `POST /api/hash-consulta` (síncrono) já retornam o resultado na própria resposta e não geram esse evento.
+</Note>
 
 ---
 
